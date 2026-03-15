@@ -1,7 +1,7 @@
 import json
 import requests
 
-with open('moments.json') as f:
+with open('jsons/moments.json') as f:
     slovar = json.load(f)
 
 data = requests.get(f"http://{slovar['host']}:{slovar['port']}").json()
