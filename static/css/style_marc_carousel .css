@@ -1,0 +1,5 @@
+.carousel-item img {
+  width: 75% !important;  /* или 70%, 50% — как нужно */
+  height: auto !important; /* сохраняет пропорции */
+  margin: 0 auto;          /* центрирует */
+}
