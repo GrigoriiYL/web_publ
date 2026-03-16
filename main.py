@@ -5,7 +5,7 @@ app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
 
 cnt = 0
 
-
+@app.route('/answer', methods=['POST', 'GET'])
 @app.route('/auto_answer', methods=['POST', 'GET'])
 def auto_answer():
     slovar = {
