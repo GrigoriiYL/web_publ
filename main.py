@@ -1,12 +1,19 @@
-from flask import Flask, render_template, redirect
+from flask import Flask, render_template, redirect, request, make_response, session
 from data import db_session
 from data.news import News
 from data.users import User
 import datetime
 from forms.user import RegisterForm
+from flask_login import LoginManager
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
+app.config['PERMANENT_SESSION_LIFETIME'] = datetime.timedelta(
+    days=1000
+)
+
+login_manager = LoginManager()
+login_manager.init_app(app)
 
 
 @app.route("/")
@@ -14,6 +21,12 @@ def index():
     db_sess = db_session.create_session()
     news = db_sess.query(News).filter(News.is_private == True).all()
     return render_template("index.html", news=news)
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    db_sess = db_session.create_session()
+    return db_sess.get(User, user_id)
 
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -46,9 +59,34 @@ def login():
     return """<h1>Успешная регистрация</h1>"""
 
 
+@app.route("/cookie_test")
+def cookie_test():
+    visits_count = int(request.cookies.get("visits_count", 0))
+    if visits_count:
+        res = make_response(
+            f"Вы пришли на эту страницу {visits_count + 1} раз")
+        res.set_cookie("visits_count", str(visits_count + 1),
+                       max_age=60 * 60 * 24 * 365 * 2)
+    else:
+        db_sess = db_session.create_session()
+        news = db_sess.query(News).filter(News.is_private == True).all()
+        res = make_response(render_template("index.html", news=news))
+        res.set_cookie("visits_count", '1', max_age=60 * 60 * 24 * 365 * 2)
+
+    return res
+
+
+@app.route("/session_test")
+def session_test():
+    visits_count = session.get('visits_count', 0)
+    session['visits_count'] = visits_count + 1
+    return make_response(
+        f"Вы пришли на эту страницу {visits_count + 1} раз")
+
+
 def main():
     db_session.global_init("db/blogs.db")
-    app.run(port=8080, host='127.0.0.1')
+    app.run()
 
 
 if __name__ == '__main__':
