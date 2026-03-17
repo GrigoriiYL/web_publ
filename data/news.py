@@ -3,6 +3,10 @@ import sqlalchemy
 from sqlalchemy import orm
 
 from .db_session import SqlAlchemyBase
+from flask_wtf import FlaskForm
+from wtforms import StringField, TextAreaField
+from wtforms import BooleanField, SubmitField
+from wtforms.validators import DataRequired
 
 
 class News(SqlAlchemyBase):
@@ -20,5 +24,16 @@ class News(SqlAlchemyBase):
                                 sqlalchemy.ForeignKey("users.id"))
     user = orm.relationship('User')
 
+    categories = orm.relationship("Category",
+                                  secondary="association",
+                                  backref="news")
+
     def __repr__(self):
         return f"{self.user_id}, {self.content}"
+
+
+class NewsForm(FlaskForm):
+    title = StringField('Заголовок', validators=[DataRequired()])
+    content = TextAreaField("Содержание")
+    is_private = BooleanField("Личное")
+    submit = SubmitField('Применить')
