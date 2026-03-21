@@ -26,7 +26,7 @@ def register():
     form = RegisterForm()
     if form.validate_on_submit():
         if form.password.data != form.password_again.data:
-            return render_template('register.html', title='Регистрация', form = form, message='Пароли не совпадают')
+            return render_template('register.html', title='Регистрация', form=form, message='Пароли не совпадают')
         db_sess = db_session.create_session()
         if db_sess.query(User).filter(User.email == form.email.data).first():
             return render_template('register.html', title='Регистрация',
@@ -47,10 +47,10 @@ def register():
         return redirect('/good_register')
     return render_template('register.html', title='Регистрация', form=form)
 
+
 @app.route('/good_register')
 def good_register():
     return "<h1>Вы успешно зарегистрировались</h1>"
-
 
 
 def main():
