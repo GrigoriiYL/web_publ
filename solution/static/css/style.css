@@ -1,0 +1,15 @@
+th{
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.str_class{
+    background-color: rgba(0, 0, 255, 0.2);
+}
+
+.not_finished{
+   background-color: rgba(255, 0, 0, 0.2);
+}
+
+.finished{
+    background-colo: rgba(0, 255, 0, 0.2);
+}
