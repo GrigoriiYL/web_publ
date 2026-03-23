@@ -1,9 +1,11 @@
 # !ЛОГИН КАПИТАНА cap ПАРОЛЬ 123
+import random
 
 from flask import Flask, render_template, redirect, request
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
 from wtforms.validators import DataRequired
+import json
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
@@ -41,6 +43,18 @@ def distribution():
 @app.route('/table/<male>/<int:age>')
 def table(male, age):
     return render_template('room.html', age=age, male=male)
+
+
+@app.route('/galery')
+def galery():
+    return render_template('carousel.html')
+
+
+@app.route('/member')
+def member():
+    with open('templates/crew.json', encoding='utf8') as f:
+        js = json.load(f)
+    return render_template('member.html', js=js, li=list(js.keys()))
 
 
 if __name__ == '__main__':

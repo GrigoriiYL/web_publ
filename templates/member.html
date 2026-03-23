@@ -1,0 +1,9 @@
+{%extends "base_old.html"%}
+
+{%block content%}
+{%set n = li | random%}
+<h2>{{n}}</h2>
+<img src={{js[n][0]}}>
+{%set txt = js[n][1:] | join(", ")%}
+<p style="font-size:40px;">{{txt}}</p>
+{%endblock%}
