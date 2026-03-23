@@ -1,0 +1,38 @@
+{%extends "base_old.html"%}
+
+{%block content%}
+
+<table>
+    <tr>
+        <th>Цвет стен</th>
+        <th>Эмблема</th>
+    </tr>
+    {% if age < 21%}
+        {%if male == 'man'%}
+        <tr>
+            <td style="background-color: lightblue;"></td>
+            <td><img src="../../static/img/young.png"></td>
+        </tr>
+        {%else%}
+        <tr>
+            <td style="background-color: pink;"></td>
+            <td><img src="../../static/img/young.png"></td>
+        </tr>
+        {%endif%}
+    {%else%}
+        {%if male == 'man'%}
+        <tr>
+            <td style="background-color: blue;"></td>
+            <td><img src="../../static/img/old_mars.png"></td>
+        </tr>
+        {%else%}
+        <tr>
+            <td style="background-color: red;"></td>
+            <td><img src="../../static/img/old_mars.png"></td>
+        </tr>
+        {%endif%}
+    {%endif%}
+
+
+</table>
+{%endblock%}

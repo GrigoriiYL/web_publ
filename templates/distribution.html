@@ -1,0 +1,15 @@
+{%extends "base_old.html" %}
+
+{% block content%}
+<div>
+    <h1><center>Размещение по каютам</center></h1>
+
+{% for person in crew %}
+{%if loop.first%}
+<h3>{{person}} - Каюта №{{loop.index}} - капитан корабля</h3>
+{%else%}
+<h3>{{person}} - Каюта № {{loop.index}}</h3>
+{%endif%}
+{%endfor%}
+</div>
+{%endblock%}
