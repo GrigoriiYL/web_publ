@@ -2,8 +2,8 @@
 
 {%block content%}
 <h1>Добавление работ</h1>
-{{form.hidden_tag()}}
-<form action="" method="post">
+<form action="" method="POST">
+    {{form.hidden_tag()}}
 
     <p>
         {{form.team_leader.label}}<br>
@@ -61,7 +61,7 @@
     </p>
     <p>{{form.is_finished()}} {{form.is_finished.label}}</p>
     <p>{{form.submit(type="submit", class="btn btn-primary") }}</p>
-        {{message}}
+    <div>{{message}}</div>
 
 </form>
 {%endblock%}

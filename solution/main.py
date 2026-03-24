@@ -2,7 +2,7 @@ from data import db_session
 from data.users import User
 from data.jobs import Jobs
 import datetime as dt
-from flask import Flask, render_template, redirect
+from flask import Flask, render_template, redirect, request
 from flask_wtf import FlaskForm
 from forms.user import RegisterForm, LoginForm
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
