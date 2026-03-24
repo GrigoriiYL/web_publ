@@ -1,16 +1,12 @@
-from pyexpat.errors import messages
-from sqlalchemy.sql.functions import user
-
 from data import db_session
 from data.users import User
 from data.jobs import Jobs
 import datetime as dt
 from flask import Flask, render_template, redirect
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, BooleanField, SubmitField
-from wtforms.validators import DataRequired
 from forms.user import RegisterForm, LoginForm
-from flask_login import LoginManager, login_user, logout_user, login_required
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from forms.job_form import AddJobForm
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
@@ -47,12 +43,26 @@ def login():
     return render_template('login.html', title='Авторизация', form=form)
 
 
+@app.route('/job_add', methods=["GET", "POST"])
+def add_job():
+    form = AddJobForm()
+    if form.validate_on_submit():
+        db_sess = db_session.create_session()
+        job = Jobs()
+        job.team_leader = form.team_leader.data
+        job.job = form.job.data
+        job.work_size = form.work_size.data
+        job.collaborators = form.collaborators.data
+        job.start_date = form.start_date.data
+        job.end_date = form.end_date.data
+        job.is_finished = form.is_finished.data
+        db_sess.add(job)
+        db_sess.commit()
+        return redirect('/')
+    return render_template('job_add.html', titile='Добавление новости', form=form)
+
+
 @app.route('/')
-def slesh():
-    return render_template('base.html')
-
-
-@app.route('/jobs')
 def jobs():
     db_sess = db_session.create_session()
     return render_template('jobs.html', jobs=db_sess.query(Jobs).all())
