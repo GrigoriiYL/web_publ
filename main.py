@@ -1,7 +1,7 @@
 # !ЛОГИН КАПИТАНА cap ПАРОЛЬ 123
 import random
 
-from flask import Flask, render_template, redirect, request
+from flask import Flask, render_template, redirect, requests
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileRequired
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
