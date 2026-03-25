@@ -1,21 +1,81 @@
-from pyexpat.errors import messages
-from sqlalchemy.sql.functions import user
-
 from data import db_session
 from data.users import User
 from data.jobs import Jobs
 import datetime as dt
-from flask import Flask, render_template, redirect
+from flask import Flask, render_template, redirect, request, make_response, jsonify
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, BooleanField, SubmitField
-from wtforms.validators import DataRequired
-from forms.user import RegisterForm
+from forms.user import RegisterForm, LoginForm
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from forms.job_form import AddJobForm
+
+from data import jobs_api
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
 
+login_manager = LoginManager()
+login_manager.init_app(app)
 
-@app.route('/jobs')
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return make_response(jsonify({'error': 'Not found'}), 404)
+
+
+@app.errorhandler(400)
+def bad_request(_):
+    return make_response(jsonify({'error': 'Bad Request'}), 400)
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    db_sess = db_session.create_session()
+    return db_sess.get(User, user_id)
+
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    return redirect("/")
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    form = LoginForm()
+    if form.validate_on_submit():
+        db_sess = db_session.create_session()
+        user = db_sess.query(User).filter(User.email == form.email.data).first()
+        if user and user.check_password(form.password.data):
+            login_user(user, remember=form.remember_me.data)
+            return redirect("/")
+        return render_template('login.html',
+                               message="Неправильный логин или пароль",
+                               form=form)
+    return render_template('login.html', title='Авторизация', form=form)
+
+
+@app.route('/job_add', methods=["GET", "POST"])
+def add_job():
+    form = AddJobForm()
+    if form.validate_on_submit():
+        db_sess = db_session.create_session()
+        job = Jobs()
+        job.team_leader = form.team_leader.data
+        job.job = form.job.data
+        job.work_size = form.work_size.data
+        job.collaborators = form.collaborators.data
+        job.start_date = form.start_date.data
+        job.end_date = form.end_date.data
+        job.is_finished = form.is_finished.data
+        db_sess.add(job)
+        db_sess.commit()
+        return redirect('/')
+    return render_template('job_add.html', titile='Добавление новости', form=form)
+
+
+@app.route('/')
 def jobs():
     db_sess = db_session.create_session()
     return render_template('jobs.html', jobs=db_sess.query(Jobs).all())
@@ -44,7 +104,7 @@ def register():
         user.set_password(form.password.data)
         db_sess.add(user)
         db_sess.commit()
-        return redirect('/good_register')
+        return redirect('/login')
     return render_template('register.html', title='Регистрация', form=form)
 
 
@@ -54,6 +114,7 @@ def good_register():
 
 
 def main():
+    app.register_blueprint(jobs_api.blueprint)
     app.run(port=8080, host='0.0.0.0')
 
 
