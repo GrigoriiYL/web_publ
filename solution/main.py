@@ -2,17 +2,30 @@ from data import db_session
 from data.users import User
 from data.jobs import Jobs
 import datetime as dt
-from flask import Flask, render_template, redirect, request
+from flask import Flask, render_template, redirect, request, make_response, jsonify
 from flask_wtf import FlaskForm
 from forms.user import RegisterForm, LoginForm
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from forms.job_form import AddJobForm
+
+from data import jobs_api
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
 
 login_manager = LoginManager()
 login_manager.init_app(app)
+
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return make_response(jsonify({'error': 'Not found'}), 404)
+
+
+@app.errorhandler(400)
+def bad_request(_):
+    return make_response(jsonify({'error': 'Bad Request'}), 400)
 
 
 @login_manager.user_loader
@@ -101,6 +114,7 @@ def good_register():
 
 
 def main():
+    app.register_blueprint(jobs_api.blueprint)
     app.run(port=8080, host='0.0.0.0')
 
 
