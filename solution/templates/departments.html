@@ -1,0 +1,32 @@
+{%extends 'base.html'%}
+
+{%block content%}
+<div>
+    <a href="/" class="btn btn-secondary">Работы</a>
+    <a href="/add_department" class="btn btn-secondary"> Добавить департамент</a>
+</div>
+<h1>Департаменты</h1>
+{% for dep in departments%}
+<h2>Department #{{dep.id}}</h2>
+{%if current_user.id == 1 or current_user.id == dep.cheif%}
+<div>
+    <a href="/change_dep/{{dep.id}}" class="btn btn-warning">Изменить</a>
+    <a href="/delete_dep/{{dep.id}}" class="btn btn-danger">Удалить</a>
+</div>
+{%endif%}
+<table>
+    <tr>
+        <th>Наименование</th>
+        <th>Ответственный</th>
+        <th>ID участников</th>
+        <th>Email департамента</th>
+    </tr>
+    <tr>
+        <td class="str_class">{{dep.title}}</td>
+        <td class="str_class">{{dep.cheif_user.surname}} {{dep.cheif_user.name}}</td>
+        <td class="str_class">{{dep.members}}</td>
+        <td class="str_class">{{dep.email}}</td>
+    </tr>
+</table>
+{%endfor%}
+{%endblock%}

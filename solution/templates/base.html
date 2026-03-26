@@ -9,16 +9,14 @@
           crossorigin="anonymous">
     <link rel="stylesheet" href="static/css/style.css">
     <title>{{title}}</title>
-    <nav>{% if current_user.is_authenticated %}
-        <a class="navbar-brand" href="/logout">{{ current_user.name }}</a>
-        {% else %}
-        <p>
-            <a class="btn btn-primary " href="/register">Зарегистрироваться</a>
-            <a class="btn btn-success" href="/login">Войти</a>
-        </p>
-        {% endif %}
+    <nav>
         {% if current_user.is_authenticated %}
-        <a href="job_add" class="btn btn-secondary">Добавить работу</a>
+            <a class="navbar-brand" href="/logout">{{ current_user.name }}</a>
+        {% else %}
+            <p>
+                <a class="btn btn-primary " href="/register">Зарегистрироваться</a>
+                <a class="btn btn-success" href="/login">Войти</a>
+            </p>
         {% endif %}
     </nav>
 </head>

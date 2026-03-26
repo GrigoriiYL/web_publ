@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 
 {% block content %}
+{% if current_user.is_authenticated %}
+<a href="job_add" class="btn btn-secondary">Добавить работу</a>
+<a href="departments" class="btn btn-secondary">Открыть департаменты</a>
+{% endif %}
+{% if current_user.is_authenticated%}
+
 <h1>Works log</h1>
 {% for job in jobs %}
 <h2>Action #{{job.id}}</h2>
@@ -37,4 +43,5 @@
     </tr>
 </table>
 {% endfor %}
+{%endif%}
 {% endblock %}

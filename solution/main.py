@@ -1,13 +1,14 @@
 from data import db_session
 from data.users import User
 from data.jobs import Jobs
+from data.department import Department
 import datetime as dt
 from flask import Flask, render_template, redirect, request, make_response, jsonify, abort
 from flask_wtf import FlaskForm
 from forms.user import RegisterForm, LoginForm
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from forms.job_form import AddJobForm
-
+from forms.departments_from import DepartmentsForm
 from data import jobs_api
 
 app = Flask(__name__)
@@ -166,9 +167,66 @@ def register():
     return render_template('register.html', title='Регистрация', form=form)
 
 
-@app.route('/good_register')
-def good_register():
-    return "<h1>Вы успешно зарегистрировались</h1>"
+@app.route('/departments')
+def departments():
+    db_sess = db_session.create_session()
+    departments = db_sess.query(Department).all()
+    render = render_template('departments.html', departments=departments)
+    db_sess.close()
+    return render
+
+
+@app.route('/add_department', methods=['GET', 'POST'])
+def add_department():
+    form = DepartmentsForm()
+    if form.validate_on_submit():
+        db_sess = db_session.create_session()
+        dep = Department()
+        dep.title = form.title.data
+        dep.cheif = form.cheif.data
+        dep.members = form.members.data
+        dep.email = form.email.data
+        db_sess.add(dep)
+        db_sess.commit()
+        db_sess.close()
+        return redirect('/departments')
+    else:
+        return render_template('add_department.html', form=form)
+
+
+@app.route('/change_dep/<int:id>', methods=["GET", 'POST'])
+def change_dep(id):
+    form = DepartmentsForm()
+    if request.method == 'GET':
+        db_sess = db_session.create_session()
+        dep = db_sess.query(Department).filter(Department.id == id).first()
+        form.title.data = dep.title
+        form.cheif.data = dep.cheif
+        form.members.data = dep.members
+        form.email.data = dep.email
+        rend = render_template('add_department.html', form=form)
+        db_sess.close()
+        return rend
+    if form.validate_on_submit():
+        db_sess = db_session.create_session()
+        dep = db_sess.query(Department).filter(Department.id == id).first()
+        dep.title = form.title.data
+        dep.cheif = form.cheif.data
+        dep.members = form.members.data
+        dep.email = form.email.data
+        db_sess.commit()
+        db_sess.close()
+    return redirect('/departments')
+
+
+@app.route('/delete_dep/<int:id>')
+def delete_dep(id):
+    db_sess = db_session.create_session()
+    dep = db_sess.query(Department).filter(Department.id == id).first()
+    db_sess.delete(dep)
+    db_sess.commit()
+    db_sess.close()
+    return redirect('/departments')
 
 
 def main():
