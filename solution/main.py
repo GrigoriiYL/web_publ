@@ -2,7 +2,7 @@ from data import db_session
 from data.users import User
 from data.jobs import Jobs
 import datetime as dt
-from flask import Flask, render_template, redirect, request, make_response, jsonify
+from flask import Flask, render_template, redirect, request, make_response, jsonify, abort
 from flask_wtf import FlaskForm
 from forms.user import RegisterForm, LoginForm
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
@@ -15,7 +15,6 @@ app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
 
 login_manager = LoginManager()
 login_manager.init_app(app)
-
 
 
 @app.errorhandler(404)
@@ -31,7 +30,9 @@ def bad_request(_):
 @login_manager.user_loader
 def load_user(user_id):
     db_sess = db_session.create_session()
-    return db_sess.get(User, user_id)
+    us = db_sess.get(User, user_id)
+    db_sess.close()
+    return us
 
 
 @app.route('/logout')
@@ -49,7 +50,9 @@ def login():
         user = db_sess.query(User).filter(User.email == form.email.data).first()
         if user and user.check_password(form.password.data):
             login_user(user, remember=form.remember_me.data)
+            db_sess.close()
             return redirect("/")
+        db_sess.close()
         return render_template('login.html',
                                message="Неправильный логин или пароль",
                                form=form)
@@ -71,14 +74,69 @@ def add_job():
         job.is_finished = form.is_finished.data
         db_sess.add(job)
         db_sess.commit()
+        db_sess.close()
         return redirect('/')
     return render_template('job_add.html', titile='Добавление новости', form=form)
+
+
+@app.route('/job_change/<int:id>', methods=['GET', 'POST'])
+@login_required
+def edit_job(id):
+    form = AddJobForm()
+    if request.method == 'GET':
+        db_sess = db_session.create_session()
+        job = db_sess.query(Jobs).filter(Jobs.id == id).first()
+        if current_user.id == 1 or current_user == job.leader_user:
+            form.team_leader.data = job.team_leader
+            form.job.data = job.job
+            form.work_size.data = job.work_size
+            form.collaborators.data = job.collaborators
+            form.start_date.data = job.start_date
+            form.end_date.data = job.end_date
+            form.is_finished.data = job.is_finished
+            return render_template('job_add.html', form=form, title='Редактирование работ')
+        else:
+            return ("""<h1>У вас нет прав на редактирование данной новости</h1>
+                    <a href='/'>Главная страница</a>""")
+    # if request.method == 'POST':
+    if form.validate_on_submit():
+        db_sess = db_session.create_session()
+        job = db_sess.query(Jobs).filter(Jobs.id == id).first()
+        job.team_leader = form.team_leader.data
+        job.job = form.job.data
+        job.work_size = form.work_size.data
+        job.collaborators = form.collaborators.data
+        job.start_date = form.start_date.data
+        job.end_date = form.end_date.data
+        job.is_finished = form.is_finished.data
+        db_sess.commit()
+        return redirect('/')
+    # else:
+    #     abort(404)
+    # return 'qwe'
+    return redirect('/')
+
+
+@app.route('/job_delete/<int:id>')
+def job_delete(id):
+    db_sess = db_session.create_session()
+    job = db_sess.query(Jobs).filter(Jobs.id == id).first()
+    if job:
+        db_sess.delete(job)
+        db_sess.commit()
+    else:
+        abort(404)
+    db_sess.close()
+    return redirect('/')
 
 
 @app.route('/')
 def jobs():
     db_sess = db_session.create_session()
-    return render_template('jobs.html', jobs=db_sess.query(Jobs).all())
+    jobs = db_sess.query(Jobs).all()
+    rend = render_template('jobs.html', jobs=jobs)
+    db_sess.close()
+    return rend
 
 
 @app.route('/register', methods=['GET', 'POST'])

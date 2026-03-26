@@ -1,28 +1,40 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h1>Works log</h1>
-    {% for job in jobs %}
-        <h2>Action #{{job.id}}</h2>
+<h1>Works log</h1>
+{% for job in jobs %}
+<h2>Action #{{job.id}}</h2>
 <table>
-  <tr>
-    <th>Title of activity</th>
-    <th>Team leader</th>
-    <th>Duration</th>
-    <th>List of collaborators</th>
-    <th>Is finished</th>
-  </tr>
-  <tr>
-    <td class="str_class">{{job.job}}</td>
-    <td class="str_class">{{job.leader_user.surname}} {{job.leader_user.name}}</td>
-    <td class="str_class">{{job.work_size}}</td>
-    <td class="str_class">{{job.collaborators}}</td>
-    {% if job.is_finished == 0 %}
+    <tr>
+        <th>Title of activity</th>
+        <th>Team leader</th>
+        <th>Duration</th>
+        <th>List of collaborators</th>
+        <th>Is finished</th>
+    </tr>
+    <tr>
+        <td class="str_class">{{job.job}}</td>
+        <td class="str_class">{{job.leader_user.surname}} {{job.leader_user.name}}</td>
+        <td class="str_class">{{job.work_size}}</td>
+        <td class="str_class">{{job.collaborators}}</td>
+        {% if job.is_finished == 0 %}
         <td class="not_finished">Is not finished</td>
-    {%else%}
+        {%else%}
         <td class="finished">Is finished</td>
-    {%endif%}
-  </tr>
+        {%endif%}
+        {% if current_user.is_authenticated%}
+        {% if current_user.id == 1 or current_user.id == job.team_leader %}
+        <div>
+            <a href="/job_change/{{ job.id }}" class="btn btn-warning">
+                Изменить
+            </a>
+            <a href="/job_delete/{{job.id}}" class='btn btn-danger'>
+                Удалить
+            </a>
+        </div>
+        {%endif%}
+        {% endif %}
+    </tr>
 </table>
-  {% endfor %}
+{% endfor %}
 {% endblock %}

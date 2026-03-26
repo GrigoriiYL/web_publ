@@ -7,6 +7,7 @@ from flask_wtf.file import FileField, FileRequired
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
 from wtforms.validators import DataRequired
 import json
+import datetime as dt
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
@@ -30,6 +31,15 @@ class GalleryForm(FlaskForm):
 def success():
     return '<h1>Успешных вход</h1>'
 
+n = 0
+@app.route('/')
+def qwe():
+    dt_start = dt.datetime.now()
+    while dt.timedelta(seconds=10) > dt.datetime.now() - dt_start:
+        continue
+    global n
+    n += 1
+    return f'{n}'
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -72,5 +82,4 @@ def member():
 
 
 if __name__ == '__main__':
-    app.run(port=8080, host='127.0.0.1')
-
+    app.run(port=8080, host='0.0.0.0')
