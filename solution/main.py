@@ -11,6 +11,7 @@ from forms.job_form import AddJobForm
 from forms.departments_from import DepartmentsForm
 from data import jobs_api
 
+
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
 
@@ -95,7 +96,6 @@ def edit_job(id):
             form.start_date.data = job.start_date
             form.end_date.data = job.end_date
             form.is_finished.data = job.is_finished
-            form.categories.data = job.categories
             return render_template('job_add.html', form=form, title='Редактирование работ')
         else:
             return ("""<h1>У вас нет прав на редактирование данной новости</h1>

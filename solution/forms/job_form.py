@@ -11,6 +11,5 @@ class AddJobForm(FlaskForm):
     collaborators = StringField("ID участников через запятую и пробел")
     start_date = DateField("Дата начала")
     end_date = DateField("Дата окончания")
-    categories = IntegerField("ID категории")
     is_finished = BooleanField("Работа окончена?")
     submit = SubmitField("Добавить работу")

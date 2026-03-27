@@ -1,9 +1,10 @@
-import flask
+from flask import jsonify, make_response, request, Blueprint
 from main import app
 from .jobs import Jobs
 from . import db_session
+import datetime as dt
 
-blueprint = flask.Blueprint(
+blueprint = Blueprint(
     'jobs_api',
     __name__,
     template_folder='templates'
@@ -14,7 +15,7 @@ blueprint = flask.Blueprint(
 def get_jobs():
     db_sess = db_session.create_session()
     jobs = db_sess.query(Jobs).all()
-    return flask.jsonify(
+    return jsonify(
         {
             'jobs':
                 [item.to_dict(only=('job', 'work_size', 'collaborators'))
@@ -28,7 +29,30 @@ def get_one_job(job_id):
     db_sess = db_session.create_session()
     job = db_sess.get(Jobs, job_id)
     if not job:
-        return flask.make_response(flask.jsonify({'error': 'Not found'}), 404)
-    return flask.jsonify({
+        return make_response(jsonify({'error': 'Not found'}), 404)
+    return jsonify({
         'job': job.to_dict(only=('job', 'work_size', 'collaborators'))
     })
+
+
+@blueprint.route('/api/jobs', methods=['POST'])
+def create_jobs():
+    if not request.json:
+        return make_response(jsonify({'error': 'Empty request'}), 400)
+    elif not all(key in request.json for key in
+                 ['job', 'work_size', 'collaborators', 'team_leader', 'start_date', 'end_date', 'is_finished']):
+        return make_response(jsonify({'error': 'Bad request'}), 400)
+    db_sess = db_session.create_session()
+    job = Jobs(
+        job=request.json['job'],
+        work_size=request.json['work_size'],
+        collaborators=request.json['collaborators'],
+        team_leader=request.json['team_leader'],
+        start_date=dt.datetime.fromisoformat(request.json['start_date']),
+        end_date=dt.datetime.fromisoformat(request.json['end_date']),
+        is_finished=request.json['is_finished']
+    )
+    db_sess.add(job)
+    db_sess.commit()
+    db_sess.close()
+    return jsonify({'Работа создана': True})
