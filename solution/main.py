@@ -95,6 +95,7 @@ def edit_job(id):
             form.start_date.data = job.start_date
             form.end_date.data = job.end_date
             form.is_finished.data = job.is_finished
+            form.categories.data = job.categories
             return render_template('job_add.html', form=form, title='Редактирование работ')
         else:
             return ("""<h1>У вас нет прав на редактирование данной новости</h1>
@@ -110,6 +111,7 @@ def edit_job(id):
         job.start_date = form.start_date.data
         job.end_date = form.end_date.data
         job.is_finished = form.is_finished.data
+        job.categories = form.categories.data
         db_sess.commit()
         return redirect('/')
     # else:
