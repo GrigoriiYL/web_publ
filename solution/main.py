@@ -11,7 +11,6 @@ from forms.job_form import AddJobForm
 from forms.departments_from import DepartmentsForm
 from data import jobs_api
 
-
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
 
@@ -111,7 +110,6 @@ def edit_job(id):
         job.start_date = form.start_date.data
         job.end_date = form.end_date.data
         job.is_finished = form.is_finished.data
-        job.categories = form.categories.data
         db_sess.commit()
         return redirect('/')
     # else:
