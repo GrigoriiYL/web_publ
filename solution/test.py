@@ -1,31 +1,29 @@
-from requests import get, post
+from requests import get, post, delete, put
+import pprint
 import datetime as dt
 
-print(post('http://127.0.0.1:8080/api/jobs', json={}).json())
-print(post('http://127.0.0.1:8080/api/jobs', json={
-    'job': "Тестирование апи2",
-    'work_size': 1,
-    'collaborators': '1, 2, 3',
-    'team_leader': 1,
-    'start_date': str(dt.datetime.now()),
-    'end_date': str(dt.datetime.now()),
-    'is_finished': False
-}).json())
-print(post('http://127.0.0.1:8080/api/jobs', json={
-    'work_size': 1,
-    'collaborators': '1, 2, 3',
-    'team_leader': 1,
-    'start_date': str(dt.datetime.now()),
-    'end_date': str(dt.datetime.now()),
-    'is_finished': False
-}).json())
 
-print(post('http://127.0.0.1:8080/api/jobs', json={
-    'work_size': 1,
-    'collaborators': '1, 2, 3',
-    'team_leader': 1,
-    'start_date': 123,
-    'end_date': str(dt.datetime.now()),
-    'is_finished': False
+pprint.pprint(get('http://127.0.0.1:8080/api/users/').json())
+pprint.pprint(get('http://127.0.0.1:8080/api/users/1').json())
+pprint.pprint(post('http://127.0.0.1:8080/api/users', json={
+    'surname': 'Scott',
+    'name': 'Riedly',
+    'age': 28,
+    'position': 'Помощник капитана',
+    'speciality': 'Пилот космолёта',
+    'address': 'module_3',
+    'email': 'Riedly@marsemail'
 }).json())
-print(get('http://127.0.0.1:8080/api/jobs').json())
+pprint.pprint(put('http://127.0.0.1:8080/api/users/3', json={
+    'surname': 'Scott',
+    'name': 'Меняем имя через апи',
+    'age': 28,
+    'position': 'Помощник капитана',
+    'speciality': 'Пилот космолёта',
+    'address': 'module_3',
+    'email': 'Riedly@marsemail'
+}).json())
+pprint.pprint(get('http://127.0.0.1:8080/api/users/').json())
+pprint.pprint(delete('http://127.0.0.1:8080/api/users/3').json())
+pprint.pprint(get('http://127.0.0.1:8080/api/users/').json())
+

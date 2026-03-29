@@ -10,6 +10,7 @@ from flask_login import LoginManager, login_user, logout_user, login_required, c
 from forms.job_form import AddJobForm
 from forms.departments_from import DepartmentsForm
 from data import jobs_api
+from data import user_api
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
@@ -231,6 +232,7 @@ def delete_dep(id):
 
 def main():
     app.register_blueprint(jobs_api.blueprint)
+    app.register_blueprint(user_api.blueprint)
     app.run(port=8080, host='0.0.0.0')
 
 
